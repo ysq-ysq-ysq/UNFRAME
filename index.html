@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UNFRAME — Chroma</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f4f1ea;font:14px Arial,sans-serif;background:#080d23;overflow:hidden}
+canvas,#field,main{position:fixed;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+main,#field{pointer-events:none}#caption,#time,.tag{text-shadow:0 1px 4px #050920}main{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,48px);background:linear-gradient(#050920a1,transparent 23%,transparent 68%,#040719e8)}
+header,footer,nav,#pads,.row{display:flex;align-items:center;gap:10px}header,footer{justify-content:space-between}strong{font-size:clamp(22px,2.4vw,36px);letter-spacing:-.07em}
+small,label,output,#time,summary{font:12px/1.5 monospace;letter-spacing:.04em}small{color:#d8e3ff}#time{text-align:right}
+button,summary,details[open] article{background:#0b1536db;color:white;border:1px solid #ffffff38;border-radius:9px;padding:12px 16px}
+button,summary,input,article{pointer-events:auto;cursor:pointer}button{font:bold 14px Arial;touch-action:none;user-select:none;white-space:nowrap}button:hover,summary:hover{background:#2246ad}button:focus-visible,summary:focus-visible{outline:2px solid #aff}
+#play{background:#f4f1ea;color:#080d23;min-width:106px}#play:hover{background:#adf5ff}#pads{gap:5px}#pads button{font-weight:500;min-width:78px;text-align:left}span{font:11px monospace;color:#aab8e5;display:block;margin-top:5px}
+#pads .on,#pads .on span{background:#beff40;color:#080d23}
+#state,#mode{color:#bcff30}#state{max-width:48vw;overflow-wrap:anywhere}
+#part{font-size:23px;margin-right:8px;letter-spacing:-.05em}#rail{display:flex;gap:3px;height:7px;align-items:end;margin:16px 0}
+i{flex:1;background:#ffffff4a;height:3px}i:nth-child(8n+1){height:7px}i.done{background:#6aaaff}i.now{background:#bcff30;height:7px}
+details{position:relative}summary{list-style:none}article{pointer-events:auto}article{position:absolute;right:0;top:52px;width:min(360px,89vw);max-height:68dvh;overflow:auto;line-height:1.55;cursor:auto;z-index:4}
+article label{display:flex;justify-content:space-between;margin:9px 0}input{accent-color:#58d4ff}a{color:#a8e0ff}#status{display:block;max-width:55vw;overflow-wrap:anywhere}#field b{position:absolute;transform:translate(-50%,-50%);background:#080d23d9;border:1px solid #fff7;border-radius:18px;padding:7px 11px;font:12px monospace;white-space:nowrap}#field b.live{background:#bcff30;color:#080d23}#charge{position:absolute;left:30%;top:65%;width:40%;accent-color:#bcff30}
+#caption{display:flex;justify-content:space-between;align-items:end;text-shadow:0 1px 5px #080d23}
+@media(max-width:850px){footer{flex-wrap:wrap}#pads{order:-1;width:100%}#pads button{flex:1;min-width:0;padding:10px 5px;text-align:center;font-size:13px}span{font-size:10px}#time,.tag{display:none}button,summary{padding:10px}#rail{margin:10px 0}#status{font-size:10px}#part{font-size:18px}#play{min-width:82px}header{gap:4px}nav{gap:5px}#cam{font-size:12px}}
+@media(max-height:520px){main{padding:10px}footer{flex-wrap:nowrap}#pads{width:auto}#pads button{min-width:54px}span,.tag,#rail{display:none}#caption{margin-bottom:5px}}
+@media(max-width:450px){main{padding:12px}strong{font-size:20px}button,summary{padding:9px 8px}#pads{gap:4px}#pads button{padding:9px 2px}#state{max-width:42vw;font-size:11px}}
+@media(max-width:625px) and (max-height:520px){footer{flex-wrap:wrap}#pads{width:100%}#pads button{min-width:0}}
+
+main{transition:opacity .45s}body.quiet main{opacity:0}body.quiet:has(#cam:focus-visible) main{opacity:1}body.quiet main *{pointer-events:none}
+#looks{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+#looks button{padding:7px 10px;font-size:12px}
+#looks button[aria-pressed=true]{background:#c9f3ff;color:#050920}
+#looks button:hover{border-color:white}
+#mode{color:#b4f7ff}#caption{text-shadow:0 1px 5px #000}
+@media(max-width:480px){#looks button{padding:6px 7px;font-size:11px}}
+
+body{background:#030305}main{background:linear-gradient(#0009,transparent 23%,transparent 72%,#000c)}
+#raw{position:fixed;right:clamp(16px,3vw,48px);top:clamp(88px,13vh,135px);width:clamp(135px,18vw,290px);height:auto;max-height:27vh;transform:scaleX(-1);border:1px solid #fff4;border-radius:12px;box-shadow:0 6px 30px #0006;pointer-events:none}
+button,summary,details[open] article{background:#101014db;border-color:#fff3;border-radius:20px;backdrop-filter:blur(10px)}
+button:hover,summary:hover{background:#313139}#mode,#state,#part,.tag{color:#fff}
+#pads .on,#pads .on span,i.now,#looks button[aria-pressed=true]{background:var(--accent);color:white}
+i.done{background:var(--accent);opacity:.54}input{accent-color:var(--accent)}
+#pads button{padding:9px 16px}#pads span{display:none}
+@media(max-width:670px){header{flex-wrap:wrap;gap:8px}header nav{width:100%;justify-content:space-between}#raw{top:112px;right:12px;width:26vw}#pads button{padding:7px 3px}}
+@media(max-height:500px){#raw{top:72px;width:15vw}}
+
+#live[aria-pressed=true]{background:#fff;color:#111}
+#monitor{position:fixed;pointer-events:none;z-index:1}
+#tips{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
+#monitor div{position:absolute;top:100%;display:flex;justify-content:space-between;width:100%;margin-top:5px;gap:3px}
+#monitor output{font:11px monospace;background:#07080ccc;border-radius:6px;padding:4px 6px;white-space:nowrap}
+main{z-index:2}
+@media(max-width:670px){body.duo #raw{width:43vw}header nav{flex-wrap:wrap}#monitor output{font-size:9px;padding:3px}#live{padding:9px}}
+</style>
+<canvas id="scene" aria-label="Interactive sound field. Drag vertically to compress."></canvas>
+<div id="field"><progress id="charge" max="1" hidden aria-label="Build"></progress></div>
+<video id="raw" hidden muted playsinline></video><div id="monitor" hidden><canvas id="tips"></canvas><div><output id="rot">Rotate</output><output id="level">Volume</output></div></div><main><header><div><strong>UNFRAME</strong><br><small class="tag">LIVE</small></div>
+<nav><div id="time">BAR 01 / 64<br>BEAT 1 / 4</div><button id="live" aria-pressed="false" title="Rotate + Volume (V)">Live Duo</button><button id="cam">Enable camera</button>
+<details><summary>Controls</summary><article>
+<p>Live Duo (V) · Left half: turn thumb and index to rotate, spread to unfold. Right half: pinch for silence, open for full slider level. Press V again for DJ gestures.</p><div id="looks"></div><label>Volume <input type="range" id="vol" value="58"></label>
+<label>BPM <output id="rate">128</output><input type="range" id="tempo" min="126" max="132" value="128"></label>
+<label>Wrist <output id="gain">80%</output><input id="wrist" type="range" value="80"></label>
+<label>Pinch sensitivity <output id="sense">65%</output><input id="sensitivity" type="range" value="65"></label>
+<label>Low quality <input type="checkbox" id="lite"></label>
+<label>Reduced motion <input type="checkbox" id="slow"></label>
+<p>Drag down to compress. Hold Build for 1 second, release for a burst. 1–5 select a scene. 0 returns to Auto. Esc resets effects.</p>
+<p>Sweep an open palm sideways to scratch. Colours follow the music. Turn your palm or tilt your wrist. Either hand · Tilt left to soften, right to intensify. Raise an open palm or V for more depth. Spread both hands for wider stereo.</p>
+<p>Index pinch ↕ Filter · Middle pinch ↔ Loop · V sign → Echo · Open palm → Space · Fist → hold, then open quickly for Drop.</p>
+<a href="./listen.wav">60 s audio preview</a></article></details></nav></header>
+<div><div id="caption"><div><small id="mode">01 / DRIFT</small><br><b id="part">Pulse</b><small class="tag">OFFSET • F♯ MINOR</small><output id="status"></output></div><output id="state">Play · 1–5 scenes · 0 auto</output></div>
+<div id="rail"></div><footer><nav><button id="play">▶ Play</button><button id="again" aria-label="Replay">↻</button></nav>
+<div id="pads"><button data-a="filter">Filter<span>Q ↕</span></button><button data-a="loop">Loop<span>W ↔</span></button><button data-a="echo">Echo<span>E</span></button><button data-a="space">Space<span>R</span></button><button data-a="build">Build<span>T ↓</span></button></div><button id="reset">Reset · Esc</button></footer></div></main>
+<script type="module" src="./ui.mjs"></script><script type="module" src="./camera.mjs"></script><script type="module" src="./space.mjs"></script></html>
